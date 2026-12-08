@@ -25,7 +25,8 @@ python -m venv .venv
 
 ## Reproduce a reported score
 
-1. Reset Meridian with the kit's own CLI, and note the snapshot id it reports.
+1. Reset Meridian with the kit's CLI (`meridian reset`, from the kit's folder). It restores
+   the snapshot named `base`.
 2. Set the four inputs and run one command. Never pass the password as an argument.
 
 ```powershell
@@ -33,11 +34,19 @@ $env:T2_APP_URL  = "http://127.0.0.1:5050"
 $env:T2_USERNAME = "<username from the kit>"
 $env:T2_PASSWORD = "<password from the kit>"
 $env:T2_RUN_DIR  = "runs\<date>"
-.\.venv\Scripts\python.exe -m appmap.run --app-snapshot <snapshot-id>
+.\.venv\Scripts\python.exe -m appmap.run --app-snapshot base
 ```
 
-The run writes `metadata.json`, `submission.json`, the grade and the audit into
-`T2_RUN_DIR`. (`appmap.run` is built on Day 1; see the team plan in our shared Google Doc.)
+3. Grade and audit the run with the kit's own tools. A person runs this, not the agent,
+   because the grader reads the answer key and the audit reads the app's database:
+
+```powershell
+.\scripts\grade_run.ps1 -Kit "<kit folder>\Project B1" -RunDir runs\<date>
+```
+
+The run folder then holds `metadata.json`, `submission.json`, the page and state grades,
+`audit.json` and the kit version. (`appmap.run` is built on Day 1; see the team plan in our
+shared Google Doc.)
 
 ## Layout
 
@@ -47,6 +56,7 @@ src/appmap/settings.py    T2_* inputs (credentials only from env, never CLI args
 src/appmap/provenance.py  run metadata (seed, app snapshot, kit version, browser version,
                           redacted command line, source hashes, pip freeze),
                           atomic writes, exclusive run lock, find_secret leak check
+scripts/grade_run.ps1     person-run grade and audit with the kit's t2 tools
 scripts/report_pdf.py     report styling, tables and diagram primitives
 tests/                    pytest suite incl. forbidden-source guard (mypy strict)
 ```
