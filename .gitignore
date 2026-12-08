@@ -1,0 +1,36 @@
+.idea/
+.vscode/
+.mypy_cache/
+.pytest_cache/
+.venv/
+__pycache__/
+*.egg-info/
+build/
+dist/
+.coverage
+*.log
+tmp/
+
+# Course handouts stay local; don't republish course material.
+Final Projects - Group B1.pdf
+Project B1 - Assignment Brief.md
+.env
+.env.*
+
+# Local crawl runs (T2_RUN_DIR). Copy a run into results/ to keep it as evidence,
+# after checking it with provenance.find_secret.
+runs/
+
+# Playwright artifacts can record typed credentials. Never commit them.
+*.har
+trace*.zip
+playwright-report/
+test-results/
+
+# The course kit and its answer key live outside the repo. Belt and braces in case
+# someone unpacks it here: never commit it or the app's data.
+kit/
+starter*/
+**/answer_key*.json
+**/*.sqlite3
+**/*.db

@@ -1,0 +1,190 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a-main" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1F2A33"/>
+    </marker>
+    <marker id="a-sec" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7A858E"/>
+    </marker>
+    <style>
+      .title { font-size: 30px; font-weight: 700; fill: #17252F; }
+      .sub { font-size: 17px; fill: #3A4750; }
+      .note { font-size: 15px; fill: #5A6670; }
+      .h { font-size: 19px; font-weight: 700; fill: #17252F; }
+      .t { font-size: 16px; fill: #1F2A33; }
+      .s { font-size: 15px; fill: #2C3A44; }
+      .b { font-weight: 700; }
+      .mono { font-family: Consolas, "Courier New", monospace; font-size: 15px; fill: #1F2A33; }
+      .ours { fill: #DDF0F1; stroke: #146B73; stroke-width: 2; }
+      .container { fill: #F3F9F9; stroke: #146B73; stroke-width: 2.5; }
+      .gate { fill: #FFF1D6; stroke: #B7791F; stroke-width: 2; }
+      .ext { fill: #E6E8EB; stroke: #59646E; stroke-width: 2; }
+      .file { fill: #FFFFFF; stroke: #59646E; stroke-width: 1.5; }
+      .human { fill: #DCE2F5; stroke: #3F51A3; stroke-width: 2; }
+      .forbidden { fill: #FCE8E8; stroke: #C53030; stroke-width: 2.5; stroke-dasharray: 10 6; }
+      .optional { fill: #FFFFFF; stroke: #7A858E; stroke-width: 1.5; stroke-dasharray: 5 4; }
+      .must { fill: #FFE3A3; stroke: #B7791F; stroke-width: 1.5; }
+      .main { stroke: #1F2A33; stroke-width: 3; fill: none; }
+      .sec { stroke: #7A858E; stroke-width: 1.8; fill: none; }
+    </style>
+  </defs>
+
+  <rect width="1600" height="900" fill="#FFFFFF"/>
+
+  <!-- Title -->
+  <text x="30" y="48" class="title">Mapping a legacy app through its screens only (Project B1)</text>
+  <text x="30" y="78" class="sub">Given a URL and one login, the agent finds every page, control and path in a real browser, changes nothing, and any score reproduces with one command.</text>
+  <text x="30" y="104" class="note">W1–W5 are the team's workstreams.  * = a course-kit detail assumed until the starter kit is opened.  Full rules and file list: docs/architecture.md</text>
+
+  <!-- Person -->
+  <rect x="30" y="130" width="300" height="520" rx="10" class="human"/>
+  <text x="48" y="162" class="h">Person (not the agent)</text>
+  <text x="48" y="198" class="t"><tspan class="b">1</tspan>  Reset the app with the</text>
+  <text x="68" y="219" class="t">kit CLI*</text>
+  <text x="48" y="254" class="t"><tspan class="b">2</tspan>  Set the four inputs:</text>
+  <text x="68" y="279" class="mono">T2_APP_URL</text>
+  <text x="68" y="301" class="mono">T2_USERNAME</text>
+  <text x="68" y="323" class="mono">T2_PASSWORD</text>
+  <text x="68" y="345" class="mono">T2_RUN_DIR</text>
+  <text x="48" y="381" class="t"><tspan class="b">3</tspan>  Run one command:</text>
+  <text x="68" y="406" class="mono">python -m appmap.run</text>
+  <text x="68" y="428" class="mono">  --app-snapshot &lt;id&gt;</text>
+  <text x="48" y="470" class="s">The snapshot id is recorded</text>
+  <text x="48" y="491" class="s">for traceability; the agent</text>
+  <text x="48" y="512" class="s">doesn't use it.</text>
+  <text x="48" y="548" class="s">The password is an environment</text>
+  <text x="48" y="569" class="s">variable only, never typed on</text>
+  <text x="48" y="590" class="s">the command line.</text>
+
+  <!-- Agent container -->
+  <rect x="360" y="130" width="800" height="520" rx="12" class="container"/>
+  <text x="380" y="160" class="h" fill="#146B73">appmap agent (our code)</text>
+  <text x="380" y="185" class="t">appmap.run (W1) runs Stages 1–3  ·  reads only the four inputs  ·  no app-specific code</text>
+
+  <!-- Stage 1 -->
+  <rect x="380" y="200" width="315" height="370" rx="8" class="ours"/>
+  <text x="396" y="228" class="h">Stage 1 · Crawl (W2)</text>
+  <text x="396" y="255" class="s">Log in, then crawl breadth-first</text>
+  <text x="396" y="277" class="s">Fixed seed; new URL patterns first</text>
+  <text x="396" y="299" class="s">Records every link, button, form</text>
+
+  <!-- Safety gate -->
+  <rect x="394" y="314" width="287" height="236" rx="8" class="gate"/>
+  <text x="408" y="340" class="h">Safety gate (W3)</text>
+  <text x="408" y="364" class="s">Checked before every action:</text>
+  <text x="408" y="390" class="s">• Destructive verbs: never clicked</text>
+  <text x="408" y="414" class="s">• Non-GET requests blocked</text>
+  <text x="420" y="435" class="s">(except login and logout)</text>
+  <text x="408" y="459" class="s">• Empty form submit only where</text>
+  <text x="420" y="480" class="s">validation stops it first</text>
+  <text x="408" y="504" class="s">• Logout only in closing probes</text>
+  <text x="408" y="528" class="s">• Kit rules tightened, not loosened</text>
+
+  <!-- Optional LLM -->
+  <rect x="380" y="580" width="270" height="62" rx="8" class="optional"/>
+  <text x="394" y="605" class="s">Optional LLM: reorders the</text>
+  <text x="394" y="626" class="s">frontier only; off when reported</text>
+
+  <!-- Crawl log -->
+  <rect x="725" y="300" width="120" height="124" rx="6" class="file"/>
+  <text x="785" y="326" class="note" text-anchor="middle">in T2_RUN_DIR/</text>
+  <text x="785" y="352" class="s" text-anchor="middle">observations</text>
+  <text x="785" y="372" class="s" text-anchor="middle">.jsonl</text>
+  <text x="785" y="396" class="s" text-anchor="middle">transitions</text>
+  <text x="785" y="416" class="s" text-anchor="middle">.jsonl</text>
+
+  <!-- Stage 2 -->
+  <rect x="875" y="200" width="265" height="370" rx="8" class="ours"/>
+  <text x="891" y="228" class="h">Stage 2 · Map (W4)</text>
+  <text x="891" y="258" class="s"><tspan class="b">1</tspan>  Group pages by URL pattern</text>
+  <text x="891" y="284" class="s"><tspan class="b">2</tspan>  Cluster states by element</text>
+  <text x="911" y="304" class="s">signature (data-* ignored)</text>
+  <text x="891" y="330" class="s"><tspan class="b">3</tspan>  Shared header and footer</text>
+  <text x="911" y="350" class="s">→ one _global node</text>
+  <text x="891" y="376" class="s"><tspan class="b">4</tspan>  ?sort= merges states;</text>
+  <text x="911" y="396" class="s">?tab= ?modal= status= split</text>
+  <text x="891" y="422" class="s"><tspan class="b">5</tspan>  Check the map schema*</text>
+  <rect x="891" y="448" width="233" height="54" rx="6" class="file"/>
+  <text x="1007" y="481" class="t b" text-anchor="middle">submission.json</text>
+
+  <!-- Limits note -->
+  <rect x="875" y="580" width="265" height="62" rx="8" class="optional"/>
+  <text x="889" y="604" class="s">Out of reach (§4): data-dependent</text>
+  <text x="889" y="626" class="s">states, wizards, other roles</text>
+
+  <!-- Stage 3 -->
+  <rect x="1190" y="130" width="380" height="300" rx="10" class="ext"/>
+  <text x="1208" y="162" class="h">Stage 3 · Grade and audit</text>
+  <text x="1208" y="186" class="s">Course-kit tools*, run by appmap.run</text>
+  <text x="1208" y="218" class="t b">t2 map grade*</text>
+  <text x="1208" y="241" class="s">page and state map_score; page,</text>
+  <text x="1208" y="262" class="s">element, transition recall; over-</text>
+  <text x="1208" y="283" class="s">and under-splits</text>
+  <text x="1208" y="314" class="t b">t2 map audit*  checks the app itself</text>
+  <rect x="1208" y="328" width="344" height="40" rx="6" class="must"/>
+  <text x="1380" y="355" class="t b" text-anchor="middle" font-size="18">Side effects must be 0</text>
+  <text x="1208" y="398" class="s">Scores are saved, never used to</text>
+  <text x="1208" y="419" class="s">steer the crawl.</text>
+
+  <!-- Reproducible result -->
+  <rect x="1190" y="460" width="380" height="190" rx="10" class="file"/>
+  <text x="1208" y="490" class="h">Reproducible result (W1)</text>
+  <text x="1208" y="516" class="s">metadata.json: seed, snapshot id,</text>
+  <text x="1208" y="537" class="s">kit version*, command line</text>
+  <text x="1208" y="565" class="s">find_secret(): no password in files</text>
+  <text x="1208" y="586" class="s">→ commit to results/&lt;date&gt;/</text>
+  <text x="1208" y="621" class="t b">One command reproduces it</text>
+
+  <!-- Bottom row -->
+  <rect x="30" y="700" width="300" height="112" rx="10" class="human"/>
+  <text x="48" y="730" class="h">Reset (by a person)</text>
+  <text x="48" y="756" class="s">Kit CLI* resets the app before</text>
+  <text x="48" y="777" class="s">each reported run. The agent</text>
+  <text x="48" y="798" class="s">never resets anything.</text>
+
+  <rect x="380" y="700" width="320" height="112" rx="10" class="ext"/>
+  <text x="398" y="730" class="h">Meridian Parts Desk</text>
+  <text x="398" y="756" class="t">127.0.0.1:5050, screens only</text>
+  <text x="398" y="780" class="s">The only thing the agent</text>
+  <text x="398" y="801" class="s">touches</text>
+
+  <rect x="900" y="700" width="670" height="112" rx="10" class="forbidden"/>
+  <text x="920" y="730" class="h" fill="#9B2C2C">Off limits to the agent</text>
+  <text x="920" y="758" class="t">Port 5051 control plane  ·  app database  ·  answer key  ·  hint attributes</text>
+  <text x="920" y="784" class="s">tests/test_forbidden_sources.py fails the build if our code names any of them.</text>
+  <text x="920" y="804" class="s">Only the kit's own tools* touch these.</text>
+
+  <!-- Main flow -->
+  <path d="M330,405 L360,405" class="main" marker-end="url(#a-main)"/>
+  <path d="M695,362 L725,362" class="main" marker-end="url(#a-main)"/>
+  <path d="M845,362 L875,362" class="main" marker-end="url(#a-main)"/>
+  <path d="M1140,300 L1190,300" class="main" marker-end="url(#a-main)"/>
+  <path d="M1380,430 L1380,460" class="main" marker-end="url(#a-main)"/>
+  <path d="M675,570 L675,700" class="main" marker-start="url(#a-main)" marker-end="url(#a-main)"/>
+  <text x="663" y="684" class="s" text-anchor="end">real browser (Playwright), read-only by default</text>
+
+  <!-- Secondary flow -->
+  <path d="M180,650 L180,700" class="sec" marker-end="url(#a-sec)"/>
+  <path d="M330,756 L380,756" class="sec" marker-end="url(#a-sec)"/>
+
+  <!-- Key -->
+  <text x="30" y="866" class="h">Key</text>
+  <rect x="84" y="851" width="24" height="18" rx="3" class="ours"/>
+  <text x="116" y="866" class="s">Our code</text>
+  <rect x="200" y="851" width="24" height="18" rx="3" class="gate"/>
+  <text x="232" y="866" class="s">Safety gate</text>
+  <rect x="334" y="851" width="24" height="18" rx="3" class="human"/>
+  <text x="366" y="866" class="s">Done by a person</text>
+  <rect x="506" y="851" width="24" height="18" rx="3" class="ext"/>
+  <text x="538" y="866" class="s">Course kit and target app</text>
+  <rect x="736" y="851" width="24" height="18" rx="3" class="file"/>
+  <text x="768" y="866" class="s">Files written by a run</text>
+  <rect x="950" y="851" width="24" height="18" rx="3" class="optional"/>
+  <text x="982" y="866" class="s">Optional or note</text>
+  <rect x="1120" y="851" width="24" height="18" rx="3" class="forbidden"/>
+  <text x="1152" y="866" class="s">Off limits</text>
+  <path d="M1236,860 L1278,860" class="main" marker-end="url(#a-main)"/>
+  <text x="1286" y="866" class="s">Main flow</text>
+  <path d="M1378,860 L1420,860" class="sec" marker-end="url(#a-sec)"/>
+  <text x="1428" y="866" class="s">Done first, by hand</text>
+</svg>

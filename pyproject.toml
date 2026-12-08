@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "appmap"
+version = "0.1.0"
+description = "Autonomous application mapping: Playwright crawl, state inference, and graded app maps"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "playwright>=1.45,<2",
+    "jsonschema>=4.20,<5",
+]
+
+[project.optional-dependencies]
+report = [
+    "reportlab>=4,<5",
+    "pypdf>=6,<7",
+]
+
+[tool.setuptools.package-dir]
+"" = "src"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["appmap*"]
+namespaces = false
+
+[tool.pytest.ini_options]
+addopts = "-q"
+testpaths = ["tests"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+mypy_path = "src"
+files = ["src", "tests", "scripts"]

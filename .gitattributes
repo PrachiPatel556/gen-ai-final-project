@@ -1,0 +1,5 @@
+# PDF offsets must survive Windows checkouts unchanged.
+*.pdf binary
+
+# Preserve recorded run evidence byte-for-byte; metadata.json hashes describe exact bytes.
+results/** -text -whitespace
