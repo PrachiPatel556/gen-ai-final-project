@@ -14,8 +14,9 @@ from urllib.parse import unquote, urlsplit
 from appmap.types import Decision, Element, PageContext
 
 _TOKEN_RE = re.compile(r"[a-z0-9]+")
+_CAMEL_BOUNDARY_RE = re.compile(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])")
 
-# Checked against the accessible name, destination, form action, and selector.
+# Checked against control metadata used by the policy.
 # The architecture document permits tightening the kit's minimum safety rules.
 _DESTRUCTIVE_TERMS = (
     "archive",
@@ -26,6 +27,7 @@ _DESTRUCTIVE_TERMS = (
     "destroy",
     "disable",
     "discard",
+    "erase",
     "purge",
     "reject",
     "remove",
@@ -60,7 +62,7 @@ _READ_ONLY_GET_TERMS = (
     "sort",
     "view",
 )
-_UNSAFE_LINK_SCHEMES = frozenset({"data", "file", "javascript", "mailto", "tel", "vbscript"})
+_SAFE_NAVIGATION_SCHEMES = frozenset({"", "http", "https"})
 
 
 def _normalized(value: str) -> str:
@@ -74,7 +76,9 @@ def _normalized(value: str) -> str:
             break
         decoded = next_value
     compatible = unicodedata.normalize("NFKC", decoded)
-    return " ".join(_TOKEN_RE.findall(compatible.casefold()))
+    visible = "".join(char for char in compatible if unicodedata.category(char) != "Cf")
+    separated = _CAMEL_BOUNDARY_RE.sub(" ", visible)
+    return " ".join(_TOKEN_RE.findall(separated.casefold()))
 
 
 def _control_text(element: Element) -> str:
@@ -82,8 +86,11 @@ def _control_text(element: Element) -> str:
     values = (
         element.name,
         element.href or "",
+        element.form_id or "",
         element.form_action or "",
+        element.input_name or "",
         element.selector,
+        *element.options,
     )
     return _normalized(" ".join(values))
 
@@ -105,12 +112,12 @@ def _is_select_control(element: Element) -> bool:
     )
 
 
-def _has_unsafe_link_scheme(href: str) -> bool:
+def _has_unsafe_navigation_scheme(target: str) -> bool:
     try:
-        scheme = urlsplit(href.strip()).scheme.casefold()
+        scheme = urlsplit(target.strip()).scheme.casefold()
     except ValueError:
         return True
-    return scheme in _UNSAFE_LINK_SCHEMES
+    return scheme not in _SAFE_NAVIGATION_SCHEMES
 
 
 def decide(element: Element, page: PageContext) -> Decision:
@@ -132,9 +139,16 @@ def decide(element: Element, page: PageContext) -> Decision:
     if _contains_term(text, _LOGOUT_TERMS):
         return Decision(action="skip", reason="logout_deferred")
 
+    if element.href and _has_unsafe_navigation_scheme(element.href):
+        return Decision(action="skip", reason="unsafe_link_scheme")
+    if element.form_action and _has_unsafe_navigation_scheme(element.form_action):
+        return Decision(action="skip", reason="unsafe_form_action_scheme")
+
     # Rules 2-3: POSTs are never allowed through to the server.  W2 performs
     # these decisions with non-GET request interception enabled.
     if method == "POST":
+        if not _is_submit_control(element):
+            return Decision(action="skip", reason="unsafe_post")
         if element.has_confirm is True:
             return Decision(action="dry_click", reason="confirmed_post_dry_click")
         if element.required:
@@ -158,10 +172,9 @@ def decide(element: Element, page: PageContext) -> Decision:
         return Decision(action="select_each", reason="read_only_select")
 
     # Rule 6: W2 separately enforces same-origin navigation and crawl order.
-    if element.href and _has_unsafe_link_scheme(element.href):
-        return Decision(action="skip", reason="unsafe_link_scheme")
     if element.href and (
-        element.role.strip().casefold() == "link" or element.tag.strip().casefold() == "a"
+        element.role.strip().casefold() == "link"
+        or element.tag.strip().casefold() == "a"
     ):
         return Decision(action="click", reason="read_only_link")
 
